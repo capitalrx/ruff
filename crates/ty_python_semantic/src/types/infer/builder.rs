@@ -2088,6 +2088,10 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
         nested_bindings_kind: &NestedBindingsDefinitionKind,
         definition: Definition<'db>,
     ) {
+        // As with loop header definitions above, use a reachability cutoff to avoid excessive perf
+        // costs in complicated projects like `isort`.
+        const MAX_EXACT_NESTED_BINDING_REACHABILITY_NODES: usize = 2048;
+
         let db = self.db();
         let scope = definition.scope(db);
         let scope_id = scope.file_scope_id(db);
@@ -2135,9 +2139,6 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             })
             .peekable();
 
-        // As with loop header definitions above, use a reachability cutoff to avoid excessive perf
-        // costs in complicated projects like `isort`.
-        const MAX_EXACT_NESTED_BINDING_REACHABILITY_NODES: usize = 2048;
         if visible_nested_declarations.peek().is_some()
             && self
                 .index
