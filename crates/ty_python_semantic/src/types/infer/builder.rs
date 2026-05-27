@@ -2100,15 +2100,15 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             .as_symbol()
             .expect("nested bindings definition should be a symbol");
         let symbol = self.index.place_table(scope_id).symbol(symbol_id);
-        // At the point where a nested bindings definition is synthesized, we don't necessarily
-        // know whether the current scope will see globals or nonlocal bindings. Consider this
-        // example:
+        // At the point where a nested bindings definition is first synthesized, we don't
+        // necessarily know whether the current scope will see global or nonlocal bindings.
+        // Consider this example:
         //
         //     def outer():
         //         def inner1():
         //             global x
         //             x = 1
-        //         def inner1():
+        //         def inner2():
         //             nonlocal x
         //             x = 2
         //         # Nested bindings of both kinds are potentially visible here, but we can't
@@ -2116,10 +2116,12 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
         //         # only see 2. But if `global x; print(x)` comes next, we should only see 1.
         //         ...
         //
-        // At this point in type inference, though, we have everything we need to know to answer
-        // this question. We can ask whether `x` was (eventually) declared `global` in its scope.
-        // If so, or if this is the module scope itself, we respect the nested `global` bindings
-        // that were recorded. If not, we respect the nested `nonlocal` ones.
+        // By the time we get here in type inference, though, we have everything we need to know to
+        // answer this question. We can ask whether `x` was (ever) declared `global` in its scope.
+        // If so, or if this is the module scope itself, we see any nested `global` bindings that
+        // were recorded. If not, we see any nested `nonlocal` ones. (And if `x` is a free variable
+        // in this scope, then these synthetic binding will not shadow `UNBOUND`, so we'll end up
+        // walking to defining scope and seeing all the nested bindings from there.)
         let this_scope_sees_global_bindings = scope_id.is_global() || symbol.is_global();
         // If a function body binds `x`, it's interested in nested `nonlocal` bindings of `x` too,
         // because those resolve to the same variable. But if a *class* body binds `x`, it does
