@@ -14,7 +14,7 @@ pub use node_key::ExpressionNodeKey;
 ///
 /// Use IDs are assigned per scope while building the semantic index. This keeps the property that
 /// IDs of outer scopes are unaffected by changes in inner scopes. Node IDs are unique within a
-/// file, so the final reverse lookup can merge the per-scope maps into a single map.
+/// file, so the final reverse lookup can merge the per-scope entries into a single map.
 ///
 /// For example, we don't want that adding new statements to `foo` changes the statement id of `x = foo()` in:
 ///
@@ -32,11 +32,11 @@ pub(crate) struct AstIds {
 
 impl AstIds {
     pub(super) fn from_builders(builders: IndexVec<FileScopeId, AstIdsBuilder>) -> Self {
-        let capacity = builders.iter().map(|builder| builder.uses_map.len()).sum();
+        let capacity = builders.iter().map(|builder| builder.uses.len()).sum();
         let mut uses_map = FxHashMap::with_capacity_and_hasher(capacity, FxBuildHasher);
 
         for builder in builders {
-            for (key, use_id) in builder.uses_map {
+            for (key, use_id) in builder.uses {
                 let previous = uses_map.insert(key, use_id);
                 debug_assert!(previous.is_none());
             }
@@ -110,19 +110,25 @@ impl HasScopedUseId for ast::ExprRef<'_> {
 
 #[derive(Debug, Default)]
 pub(super) struct AstIdsBuilder {
-    uses_map: FxHashMap<ExpressionNodeKey, ScopedUseId>,
+    uses: Vec<(ExpressionNodeKey, ScopedUseId)>,
 }
 
 impl AstIdsBuilder {
-    /// Adds `expr` to the use ids map and returns its id.
+    /// Adds `expr` to the use ids and returns its id.
     pub(super) fn record_use(&mut self, expr: impl Into<ExpressionNodeKey>) -> ScopedUseId {
-        let use_id = self.uses_map.len().into();
-        self.uses_map.insert(expr.into(), use_id);
+        let use_id = self.uses.len().into();
+        self.uses.push((expr.into(), use_id));
         use_id
     }
 
     pub(super) fn try_use_id(&self, key: impl Into<ExpressionNodeKey>) -> Option<ScopedUseId> {
-        self.uses_map.get(&key.into()).copied()
+        let key = key.into();
+        // Builder-time lookups inspect recently recorded uses. Searching backward keeps the
+        // common case cheap without building a hash map that will be rebuilt for the file.
+        self.uses
+            .iter()
+            .rev()
+            .find_map(|(candidate, use_id)| (*candidate == key).then_some(*use_id))
     }
 }
 
