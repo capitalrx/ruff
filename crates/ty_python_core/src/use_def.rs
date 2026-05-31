@@ -362,6 +362,8 @@ pub struct UseDefMap<'db> {
         Definition<'db>,
         DefinitionsAtDefinition<InternedBindingsId, InternedDeclarationsId>,
     >,
+    initial_definitions_at_definition:
+        DefinitionsAtDefinition<InternedBindingsId, InternedDeclarationsId>,
 
     /// Retained [`PlaceState`] values for each symbol.
     symbol_states: FrozenIndexVec<ScopedSymbolId, RetainedPlaceStates<PlaceState>>,
@@ -621,7 +623,11 @@ impl<'db> UseDefMap<'db> {
         &self,
         definition: Definition<'db>,
     ) -> BindingWithConstraintsIterator<'_, 'db> {
-        let bindings_id = self.definitions_by_definition[&definition].bindings;
+        let bindings_id = self
+            .definitions_by_definition
+            .get(&definition)
+            .unwrap_or(&self.initial_definitions_at_definition)
+            .bindings;
         self.bindings_iterator(
             &self.interned_bindings[bindings_id],
             BoundnessAnalysis::BasedOnUnboundVisibility,
@@ -632,7 +638,10 @@ impl<'db> UseDefMap<'db> {
         &self,
         binding: Definition<'db>,
     ) -> DeclarationsIterator<'_, 'db> {
-        let declarations_id = self.definitions_by_definition[&binding]
+        let declarations_id = self
+            .definitions_by_definition
+            .get(&binding)
+            .unwrap_or(&self.initial_definitions_at_definition)
             .declarations
             .expect("binding definition should have retained declarations");
         self.declarations_iterator(
@@ -1726,9 +1735,18 @@ impl<'db> UseDefMapBuilder<'db> {
         let mut interned_declarations = IndexVec::with_capacity(declarations_capacity);
         let mut interned_ids_by_declarations =
             FxHashMap::with_capacity_and_hasher(declarations_capacity, FxBuildHasher);
+        let initial_bindings = Bindings::unbound(ScopedReachabilityConstraintId::ALWAYS_TRUE);
+        let initial_bindings_id = interned_bindings.push(initial_bindings.clone());
+        interned_ids_by_bindings.insert(initial_bindings.clone(), initial_bindings_id);
+        let initial_declarations =
+            Declarations::undeclared(ScopedReachabilityConstraintId::ALWAYS_TRUE);
+        let initial_declarations_id = interned_declarations.push(initial_declarations.clone());
+        interned_ids_by_declarations.insert(initial_declarations.clone(), initial_declarations_id);
         // These fields are manually interned because they have a statistically high duplication rate (>50%).
         let definitions_by_definition = Self::intern_definitions_by_definition(
             self.definitions_by_definition,
+            &initial_bindings,
+            &initial_declarations,
             &mut interned_declarations,
             &mut interned_ids_by_declarations,
             &mut interned_bindings,
@@ -1814,6 +1832,10 @@ impl<'db> UseDefMapBuilder<'db> {
             symbol_states,
             member_states,
             definitions_by_definition,
+            initial_definitions_at_definition: DefinitionsAtDefinition {
+                bindings: initial_bindings_id,
+                declarations: Some(initial_declarations_id),
+            },
             enclosing_snapshots: enclosing_snapshots.into(),
             end_of_scope_reachability: self.reachability,
         }
@@ -1840,6 +1862,8 @@ impl<'db> UseDefMapBuilder<'db> {
             Definition<'db>,
             DefinitionsAtDefinition<Bindings, Declarations>,
         >,
+        initial_bindings: &Bindings,
+        initial_declarations: &Declarations,
         interned_declarations: &mut IndexVec<InternedDeclarationsId, Declarations>,
         interned_ids_by_declarations: &mut FxHashMap<Declarations, InternedDeclarationsId>,
         interned_bindings: &mut IndexVec<InternedBindingsId, Bindings>,
@@ -1859,6 +1883,14 @@ impl<'db> UseDefMapBuilder<'db> {
             },
         ) in definitions_by_definition
         {
+            if bindings == *initial_bindings
+                && declarations
+                    .as_ref()
+                    .is_none_or(|declarations| declarations == initial_declarations)
+            {
+                continue;
+            }
+
             let bindings = if let Some(interned_id) = interned_ids_by_bindings.get(&bindings) {
                 *interned_id
             } else {
@@ -1884,6 +1916,7 @@ impl<'db> UseDefMapBuilder<'db> {
             );
         }
 
+        interned_ids_by_definition.shrink_to_fit();
         interned_ids_by_definition
     }
 
