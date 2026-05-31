@@ -19,7 +19,8 @@ pub fn trailing_lines_end(stmt: &Stmt, source: &str) -> TextSize {
     UniversalNewlineIterator::with_offset(&source[line_end.to_usize()..], line_end)
         .take_while(|line| line.trim_whitespace().is_empty())
         .last()
-        .map_or(line_end, |line| line.full_end())
+        .map(|line| line.full_end())
+        .unwrap_or(line_end)
 }
 
 /// If a [`Ranged`] has a trailing comment, return the index of the hash.

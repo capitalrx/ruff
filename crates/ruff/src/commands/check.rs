@@ -131,7 +131,8 @@ pub(crate) fn check(
                     None
                 },
                 e.io_error()
-                    .map_or_else(|| e.to_string(), io::Error::to_string),
+                    .map(io::Error::to_string)
+                    .unwrap_or_else(|| e.to_string()),
             )),
         };
 

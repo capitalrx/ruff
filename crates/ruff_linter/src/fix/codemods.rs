@@ -222,10 +222,9 @@ fn qualified_name_from_name_or_attribute(module: &NameOrAttribute) -> String {
         NameOrAttribute::A(attr) => {
             let name = attr.attr.value;
             let prefix = unqualified_name_from_expression(&attr.value);
-            prefix.map_or_else(
-                || Cow::Borrowed(name),
-                |prefix| Cow::Owned(format!("{prefix}.{name}")),
-            )
+            prefix
+                .map(|prefix| Cow::Owned(format!("{prefix}.{name}")))
+                .unwrap_or(Cow::Borrowed(name))
         }
     };
 

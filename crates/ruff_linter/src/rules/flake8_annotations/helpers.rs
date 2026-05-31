@@ -84,17 +84,21 @@ pub(crate) fn auto_return_type(
     let Some((return_statement, returns)) = returns.split_first() else {
         return Some(AutoPythonType::Atom(PythonType::None));
     };
-    let mut return_type = return_statement.value.as_deref().map_or(
-        ResolvedPythonType::Atom(PythonType::None),
-        ResolvedPythonType::from,
-    );
+    let mut return_type = return_statement
+        .value
+        .as_deref()
+        .map(ResolvedPythonType::from)
+        .unwrap_or(ResolvedPythonType::Atom(PythonType::None));
 
     // Merge the return types of the remaining `return` statements.
     for return_statement in returns {
-        return_type = return_type.union(return_statement.value.as_deref().map_or(
-            ResolvedPythonType::Atom(PythonType::None),
-            ResolvedPythonType::from,
-        ));
+        return_type = return_type.union(
+            return_statement
+                .value
+                .as_deref()
+                .map(ResolvedPythonType::from)
+                .unwrap_or(ResolvedPythonType::Atom(PythonType::None)),
+        );
     }
 
     // If the function has an implicit return, union with `None`, as in:
@@ -237,7 +241,7 @@ pub(crate) fn type_expr(
             node_index: ruff_python_ast::AtomicNodeIndex::NONE,
             ctx: ExprContext::Load,
         });
-        Some((expr, edit.map_or_else(Vec::new, |edit| vec![edit])))
+        Some((expr, edit.map(|edit| vec![edit]).unwrap_or_default()))
     }
 
     match python_type {

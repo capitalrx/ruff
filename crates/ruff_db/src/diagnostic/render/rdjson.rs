@@ -81,7 +81,8 @@ fn diagnostic_to_rdjson<'a>(
         code: RdjsonCode {
             value: diagnostic
                 .secondary_code()
-                .map_or_else(|| diagnostic.name(), |code| code.as_str()),
+                .map(|code| code.as_str())
+                .unwrap_or_else(|| diagnostic.name()),
             url: diagnostic.documentation_url(),
         },
         suggestions: rdjson_suggestions(

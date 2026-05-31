@@ -587,7 +587,7 @@ impl DisplaySet<'_> {
                         && annotations_positions.len() == 1
                         && annotations_positions
                             .first()
-                            .map_or(false, |(_, annotation)| {
+                            .is_some_and(|(_, annotation)| {
                                 matches!(
                                     annotation.annotation_part,
                                     DisplayAnnotationPart::MultilineStart(_)
@@ -1236,7 +1236,7 @@ fn format_snippet<'m>(
         // );
         let header = format_header(origin, main_range, &[], is_first, snippet.cell_index);
         return DisplaySet {
-            display_lines: header.map_or_else(Vec::new, |header| vec![header]),
+            display_lines: header.map(|header| vec![header]).unwrap_or_default(),
             margin: Margin::new(0, 0, 0, 0, term_width, 0),
         };
     }
@@ -1307,7 +1307,7 @@ fn format_header<'a>(
                     line_offset = lineno.unwrap_or(1);
                     break;
                 } else if main_range == end_of_range {
-                    line_offset = lineno.map_or(1, |line| line + 1);
+                    line_offset = lineno.map(|line| line + 1).unwrap_or(1);
                     break;
                 }
             }
@@ -1565,7 +1565,10 @@ fn format_body<'m>(
                 snippet::Level::Warning => DisplayAnnotationType::None,
                 _ => DisplayAnnotationType::from(annotation.level),
             };
-            let label_right = annotation.label.map_or(0, |label| label.len() + 1);
+            let label_right = annotation
+                .label
+                .map(|label| label.len() + 1)
+                .unwrap_or_default();
             match annotation.range {
                 // This handles if the annotation is on the next line. We add
                 // the `end_line_size` to account for annotating the line end.

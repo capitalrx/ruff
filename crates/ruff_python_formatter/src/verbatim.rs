@@ -437,7 +437,8 @@ fn write_suppressed_statements<'a>(
                     current = child;
                 } else {
                     break trailing_semicolon(current, source)
-                        .map_or(statement.end(), TextRange::end);
+                        .map(TextRange::end)
+                        .unwrap_or_else(|| statement.end());
                 }
             };
 

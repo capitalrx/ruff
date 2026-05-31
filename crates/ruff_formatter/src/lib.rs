@@ -492,9 +492,8 @@ impl Printed {
             .unwrap_or_default();
 
         let (source_end, formatted_end) = end_marker
-            .map_or((source.text_len(), self.code.text_len()), |marker| {
-                (marker.source, marker.dest)
-            });
+            .map(|marker| (marker.source, marker.dest))
+            .unwrap_or_else(|| (source.text_len(), self.code.text_len()));
 
         let source_range = TextRange::new(source_start, source_end);
         let formatted_range = TextRange::new(formatted_start, formatted_end);

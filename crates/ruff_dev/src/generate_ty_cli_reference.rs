@@ -307,10 +307,10 @@ fn emit_possible_options(opt: &clap::Arg, output: &mut String) {
                 .filter(|value| !value.is_hide_set())
                 .map(|value| {
                     let name = value.get_name();
-                    value.get_help().map_or_else(
-                        || format!(" - `{name}`"),
-                        |help| format!(" - `{name}`:  {help}"),
-                    )
+                    value
+                        .get_help()
+                        .map(|help| format!(" - `{name}`:  {help}"))
+                        .unwrap_or_else(|| format!(" - `{name}`"))
                 })
                 .collect_vec()
                 .join("\n"),

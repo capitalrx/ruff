@@ -231,15 +231,15 @@ impl std::fmt::Display for SourceKindDiff<'_> {
                     let src_source_code = src_cell.source.to_string();
                     let dst_source_code = dst_cell.source.to_string();
 
-                    let header = self.path.map_or_else(
-                        || (format!("cell {idx}"), format!("cell {idx}")),
-                        |path| {
+                    let header = self
+                        .path
+                        .map(|path| {
                             (
                                 format!("{}:cell {}", &fs::relativize_path(path), idx),
                                 format!("{}:cell {}", &fs::relativize_path(path), idx),
                             )
-                        },
-                    );
+                        })
+                        .unwrap_or_else(|| (format!("cell {idx}"), format!("cell {idx}")));
 
                     let mut diff = CodeDiff::new(&src_source_code, &dst_source_code);
                     diff.header(&header.0, &header.1);

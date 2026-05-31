@@ -216,7 +216,7 @@ where
         None => {
             return Err((
                 CFormatErrorType::IncompleteFormat,
-                iter.peek().map_or(0, |x| x.0),
+                iter.peek().map(|x| x.0).unwrap_or_default(),
             ));
         }
     };
@@ -282,7 +282,9 @@ where
         if c.into() == '.' {
             iter.next().unwrap();
             let quantity = parse_quantity(iter)?;
-            let precision = quantity.map_or(CFormatPrecision::Dot, CFormatPrecision::Quantity);
+            let precision = quantity
+                .map(CFormatPrecision::Quantity)
+                .unwrap_or(CFormatPrecision::Dot);
             return Ok(Some(precision));
         }
     }

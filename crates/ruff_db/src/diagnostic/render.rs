@@ -243,10 +243,9 @@ impl<'a> ResolvedDiagnostic<'a> {
             // `DisplaySet::format_annotation` for both cases, but this is a small hack to improve
             // the formatting of syntax errors for now. This should also be kept consistent with the
             // concise formatting.
-            diag.secondary_code().map_or_else(
-                || format!("{id}:", id = diag.inner.id),
-                |code| code.to_string(),
-            )
+            diag.secondary_code()
+                .map(|code| code.to_string())
+                .unwrap_or_else(|| format!("{}:", diag.inner.id))
         } else {
             diag.secondary_code_or_id().to_string()
         };
@@ -696,11 +695,9 @@ impl<'r> RenderableSnippet<'r> {
             annotations,
         } = replace_unprintable(snippet, annotations).fix_up_empty_spans_after_line_terminator();
 
-        let line_start = notebook_index.map_or(line_start, |notebook_index| {
-            notebook_index
-                .cell_row(line_start)
-                .unwrap_or(OneIndexed::MIN)
-        });
+        let line_start = notebook_index
+            .map(|notebook_index| notebook_index.cell_row(line_start).unwrap_or_default())
+            .unwrap_or(line_start);
 
         RenderableSnippet {
             snippet,

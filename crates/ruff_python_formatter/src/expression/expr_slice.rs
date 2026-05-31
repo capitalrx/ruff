@@ -159,7 +159,10 @@ pub(crate) fn find_colons(
     lower: Option<&Expr>,
     upper: Option<&Expr>,
 ) -> FormatResult<(SimpleToken, Option<SimpleToken>)> {
-    let after_lower = lower.as_ref().map_or(range.start(), Ranged::end);
+    let after_lower = lower
+        .as_ref()
+        .map(Ranged::end)
+        .unwrap_or_else(|| range.start());
     let mut tokens = SimpleTokenizer::new(contents, TextRange::new(after_lower, range.end()))
         .skip_trivia()
         .skip_while(|token| token.kind == SimpleTokenKind::RParen);
@@ -172,7 +175,10 @@ pub(crate) fn find_colons(
         ));
     }
 
-    let after_upper = upper.as_ref().map_or(first_colon.end(), Ranged::end);
+    let after_upper = upper
+        .as_ref()
+        .map(Ranged::end)
+        .unwrap_or_else(|| first_colon.end());
     let mut tokens = SimpleTokenizer::new(contents, TextRange::new(after_upper, range.end()))
         .skip_trivia()
         .skip_while(|token| token.kind == SimpleTokenKind::RParen);

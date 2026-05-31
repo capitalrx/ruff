@@ -153,13 +153,16 @@ pub(crate) fn add_to_dunder_all<'a>(
 ) -> Vec<Edit> {
     let (insertion_point, export_prefix_length) = match expr {
         Expr::List(ExprList { elts, .. }) => (
-            elts.last().map_or(expr.end() - "]".text_len(), Ranged::end),
+            elts.last()
+                .map(Ranged::end)
+                .unwrap_or_else(|| expr.end() - "]".text_len()),
             elts.len(),
         ),
         Expr::Tuple(tup) if tup.parenthesized => (
             tup.elts
                 .last()
-                .map_or(tup.end() - ")".text_len(), Ranged::end),
+                .map(Ranged::end)
+                .unwrap_or_else(|| tup.end() - ")".text_len()),
             tup.len(),
         ),
         Expr::Tuple(tup) if !tup.parenthesized => (

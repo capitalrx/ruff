@@ -95,7 +95,8 @@ impl Files {
 
                 let durability = self
                     .root(db, &absolute)
-                    .map_or(Durability::default(), |root| root.durability(db));
+                    .map(|root| root.durability(db))
+                    .unwrap_or_default();
 
                 let builder = File::builder(FilePath::System(absolute))
                     .durability(durability)
@@ -527,11 +528,13 @@ impl File {
         match self.path(db) {
             FilePath::System(path) => path
                 .extension()
-                .map_or(PySourceType::Python, PySourceType::from_extension),
+                .map(PySourceType::from_extension)
+                .unwrap_or_default(),
             FilePath::Vendored(_) => PySourceType::Stub,
             FilePath::SystemVirtual(path) => path
                 .extension()
-                .map_or(PySourceType::Python, PySourceType::from_extension),
+                .map(PySourceType::from_extension)
+                .unwrap_or_default(),
         }
     }
 }

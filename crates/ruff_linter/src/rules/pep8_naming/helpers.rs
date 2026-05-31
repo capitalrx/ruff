@@ -16,7 +16,7 @@ pub(super) fn is_mixed_case(name: &str) -> bool {
             .unwrap_or(name)
             .chars()
             .next()
-            .map_or_else(|| false, char::is_lowercase)
+            .is_some_and(char::is_lowercase)
 }
 
 pub(super) fn is_acronym(name: &str, asname: &str) -> bool {

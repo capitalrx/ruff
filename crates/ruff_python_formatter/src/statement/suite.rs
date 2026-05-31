@@ -103,9 +103,8 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
             SuiteKind::TopLevel => NodeLevel::TopLevel(
                 iter.clone()
                     .next()
-                    .map_or(TopLevelStatementPosition::Last, |_| {
-                        TopLevelStatementPosition::Other
-                    }),
+                    .map(|_| TopLevelStatementPosition::Other)
+                    .unwrap_or(TopLevelStatementPosition::Last),
             ),
             SuiteKind::Function | SuiteKind::Class | SuiteKind::Other { .. } => {
                 NodeLevel::CompoundStatement
@@ -195,7 +194,8 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
             let start = comments
                 .leading(first)
                 .first()
-                .map_or_else(|| first.start(), Ranged::start);
+                .map(Ranged::start)
+                .unwrap_or_else(|| first.start());
 
             if allow_newline_after_block_open && lines_before(start, f.context().source()) > 1 {
                 empty_line().fmt(f)?;
@@ -380,7 +380,8 @@ impl FormatRule<Suite, PyFormatContext<'_>> for FormatSuite {
                 let end = preceding_comments
                     .trailing
                     .last()
-                    .map_or(preceding.end(), |comment| comment.slice().end());
+                    .map(|comment| comment.slice().end())
+                    .unwrap_or_else(|| preceding.end());
 
                 match node_level {
                     NodeLevel::TopLevel(_) => match lines_after(end, source) {
@@ -954,7 +955,8 @@ pub(crate) fn skip_range(
         Some(TextRange::new(
             start,
             trailing_semicolon(last_statement.into(), source)
-                .map_or_else(|| last_statement.end(), ruff_text_size::TextRange::end),
+                .map(ruff_text_size::TextRange::end)
+                .unwrap_or_else(|| last_statement.end()),
         ))
     } else {
         None

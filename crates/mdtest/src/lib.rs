@@ -15,7 +15,7 @@ use ruff_source_file::{LineIndex, OneIndexed};
 use ruff_text_size::{Ranged, TextRange};
 
 use crate::matcher::Failure;
-use crate::parser::{BacktickOffsets, EmbeddedFileSourceMap, MarkdownTest};
+use crate::parser::{BacktickOffsets, CodeBlock, EmbeddedFileSourceMap, MarkdownTest};
 
 /// Filter which tests to run in mdtest.
 ///
@@ -371,9 +371,8 @@ pub fn validate_inline_snapshot(
         let next_block_start_offset = test_file
             .code_blocks
             .get(index + 1)
-            .map_or(ruff_text_size::TextSize::new(u32::MAX), |next_code_block| {
-                next_code_block.embedded_start_offset()
-            });
+            .map(CodeBlock::embedded_start_offset)
+            .unwrap_or_else(|| ruff_text_size::TextSize::new(u32::MAX));
 
         // Find the offset of the first diagnostic that belongs to the next code block.
         let diagnostics_end = inline_diagnostics

@@ -60,7 +60,8 @@ impl<'a> JunitRenderer<'a> {
 
                     let code = diagnostic
                         .secondary_code()
-                        .map_or_else(|| diagnostic.name(), SecondaryCode::as_str);
+                        .map(SecondaryCode::as_str)
+                        .unwrap_or_else(|| diagnostic.name());
                     let mut status = TestCaseStatus::non_success(NonSuccessKind::Failure);
                     status.set_message(diagnostic.concise_message().to_str());
 

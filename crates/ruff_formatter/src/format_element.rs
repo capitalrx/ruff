@@ -423,7 +423,8 @@ impl<'a> Iterator for BestFittingVariantsIter<'a> {
                     .position(|element| {
                         matches!(element, FormatElement::Tag(Tag::EndBestFittingEntry))
                     })
-                    .map_or(self.elements.len(), |position| position + 1);
+                    .map(|position| position + 1)
+                    .unwrap_or_else(|| self.elements.len());
 
                 let (variant, rest) = self.elements.split_at(end);
                 self.elements = rest;

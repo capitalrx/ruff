@@ -79,7 +79,11 @@ fn typeshed_no_panic(range: &str) -> anyhow::Result<()> {
     ))
 }
 
-#[expect(clippy::print_stdout)]
+#[expect(
+    clippy::disallowed_methods,
+    clippy::print_stdout,
+    reason = "This test reads real corpus fixtures into the test System."
+)]
 fn run_corpus_tests(pattern: &str) -> anyhow::Result<()> {
     let root = SystemPathBuf::from("/src");
 

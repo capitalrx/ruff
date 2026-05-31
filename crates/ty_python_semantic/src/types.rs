@@ -3006,7 +3006,8 @@ impl<'db> Type<'db> {
                         Place::Defined(DefinedPlace {
                             ty: elem
                                 .try_call_dunder_get(db, instance, owner)
-                                .map_or(*elem, |(ty, _)| ty),
+                                .map(|(ty, _)| ty)
+                                .unwrap_or(*elem),
                             origin,
                             definedness: boundness,
                             public_type_policy,
@@ -3042,7 +3043,8 @@ impl<'db> Type<'db> {
                             Place::Defined(DefinedPlace {
                                 ty: elem
                                     .try_call_dunder_get(db, instance, owner)
-                                    .map_or(*elem, |(ty, _)| ty),
+                                    .map(|(ty, _)| ty)
+                                    .unwrap_or(*elem),
                                 origin,
                                 definedness,
                                 public_type_policy,
@@ -3566,7 +3568,8 @@ impl<'db> Type<'db> {
                         "_value_" => metadata.value_type(db, enum_literal.name(db)),
                         _ => None,
                     })
-                    .map_or_else(|| Place::Undefined, Place::bound)
+                    .map(Place::bound)
+                    .unwrap_or_default()
                     .into()
             }
 
@@ -3599,7 +3602,8 @@ impl<'db> Type<'db> {
                         "_value_" => metadata.instance_value_type(db),
                         _ => None,
                     })
-                    .map_or_else(Place::default, Place::bound)
+                    .map(Place::bound)
+                    .unwrap_or_default()
                     .into()
             }
 

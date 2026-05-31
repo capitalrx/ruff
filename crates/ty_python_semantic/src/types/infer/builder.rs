@@ -1904,9 +1904,9 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
     fn infer_exception(&mut self, node: Option<&ast::Expr>, is_star: bool) -> Type<'db> {
         // If there is no handled exception, it's invalid syntax;
         // a diagnostic will have already been emitted
-        let node_ty = node.map_or(Type::unknown(), |ty| {
-            self.infer_expression(ty, TypeContext::default())
-        });
+        let node_ty = node
+            .map(|ty| self.infer_expression(ty, TypeContext::default()))
+            .unwrap_or_else(Type::unknown);
         let type_base_exception = KnownClass::BaseException.to_subclass_of(self.db());
 
         // If it's an `except*` handler, this won't actually be the type of the bound symbol;
@@ -4924,7 +4924,8 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             let range = ret
                 .value
                 .as_ref()
-                .map_or(ret.range(), |value| value.range());
+                .map(|value| value.range())
+                .unwrap_or_else(|| ret.range());
             self.record_return_type(ty, range);
         } else {
             self.record_return_type(Type::none(self.db()), ret.range());
@@ -8262,7 +8263,8 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
             .unwrap_or_else(|| Type::none(self.db()));
         let diagnostic_node: AnyNodeRef = value
             .as_deref()
-            .map_or_else(|| yield_expression.into(), AnyNodeRef::from);
+            .map(AnyNodeRef::from)
+            .unwrap_or_else(|| yield_expression.into());
 
         if let Some(expected_yield_ty) = expected_yield_ty
             && !yielded_ty.is_assignable_to(self.db(), expected_yield_ty)
@@ -9608,10 +9610,8 @@ impl<'db, 'ast> TypeInferenceBuilder<'db, 'ast> {
                                         CallArguments::none(),
                                         TypeContext::default(),
                                     )
-                                    .map_or_else(
-                                        |e| e.fallback_return_type(db),
-                                        |b| b.return_type(db),
-                                    )
+                                    .map(|b| b.return_type(db))
+                                    .unwrap_or_else(|e| e.fallback_return_type(db))
                             }
                         }
                     }

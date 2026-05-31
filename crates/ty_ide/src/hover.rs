@@ -80,13 +80,14 @@ pub fn hover(db: &dyn Db, file: File, offset: TextSize) -> Option<RangedValue<Ho
         contents.push(match ty {
             Type::KnownInstance(KnownInstanceType::TypeVar(typevar)) => typevar
                 .bind_pep695(db)
-                .map_or(HoverContent::Type(ty, None, qualifiers), |typevar| {
+                .map(|typevar| {
                     HoverContent::Type(
                         Type::TypeVar(typevar),
                         Some(typevar.variance(db)),
                         qualifiers,
                     )
-                }),
+                })
+                .unwrap_or(HoverContent::Type(ty, None, qualifiers)),
             Type::KnownInstance(KnownInstanceType::TypeAliasType(alias)) => {
                 HoverContent::Type(Type::TypeAlias(alias), None, qualifiers)
             }

@@ -601,7 +601,9 @@ impl<'a> FlatBinaryExpressionSlice<'a> {
 
     /// Creates a subslice that contains the operands coming after `last_operator` and up to, but not including the `end` operator.
     fn between_operators(&self, last_operator: Option<OperatorIndex>, end: OperatorIndex) -> &Self {
-        let start = last_operator.map_or(0usize, |operator| operator.right_operand().0);
+        let start = last_operator
+            .map(|operator| operator.right_operand().0)
+            .unwrap_or_default();
         Self::from_slice(&self.0[start..end.value()])
     }
 
@@ -936,7 +938,8 @@ impl Format<PyFormatContext<'_>> for Operand<'_> {
                             })
                         )
                 })
-                .map_or(0, |position| position + 1);
+                .map(|position| position + 1)
+                .unwrap_or_default();
 
             let leading_before_parentheses = &leading[..leading_before_parentheses_end];
 

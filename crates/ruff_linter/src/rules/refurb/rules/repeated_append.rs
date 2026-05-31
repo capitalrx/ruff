@@ -56,7 +56,8 @@ impl RepeatedAppend {
         let name = &self.name;
         self.replacement
             .full_display()
-            .map_or(format!("{name}.extend(...)"), ToString::to_string)
+            .map(ToString::to_string)
+            .unwrap_or_else(|| format!("{name}.extend(...)"))
     }
 }
 

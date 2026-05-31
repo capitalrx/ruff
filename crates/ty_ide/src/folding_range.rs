@@ -435,7 +435,10 @@ impl<'a> FoldingRangeVisitor<'a> {
         decorators: &[D],
         name_start: TextSize,
     ) -> TextSize {
-        let search_start = decorators.last().map_or(statement_start, Ranged::end);
+        let search_start = decorators
+            .last()
+            .map(Ranged::end)
+            .unwrap_or(statement_start);
         self.find_token_start(keyword, TextRange::new(search_start, name_start))
             .unwrap_or(search_start)
     }

@@ -277,7 +277,8 @@ impl<'a> Importer<'a> {
         semantic: &SemanticModel,
     ) -> Result<(Edit, String), ResolutionError> {
         self.get_symbol(symbol, at, semantic)?
-            .map_or_else(|| self.import_symbol(symbol, at, None, semantic), Ok)
+            .map(Ok)
+            .unwrap_or_else(|| self.import_symbol(symbol, at, None, semantic))
     }
 
     /// For a given builtin symbol, determine whether an [`Edit`] is necessary to make the symbol

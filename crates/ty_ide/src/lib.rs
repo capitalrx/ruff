@@ -1,7 +1,3 @@
-#![warn(
-    clippy::disallowed_methods,
-    reason = "Prefer System trait methods over std methods in ty crates"
-)]
 mod all_symbols;
 mod call_hierarchy;
 mod code_action;

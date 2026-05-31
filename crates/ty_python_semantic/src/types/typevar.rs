@@ -529,14 +529,15 @@ impl<'db> TypeVarInstance<'db> {
                 }
                 Type::NominalInstance(nominal_instance) => nominal_instance
                     .own_tuple_spec(db)
-                    .map_or_else(Parameters::unknown, |tuple_spec| {
+                    .map(|tuple_spec| {
                         Parameters::new(
                             db,
                             tuple_spec
                                 .iter_all_elements()
                                 .map(|ty| Parameter::positional_only(None).with_annotated_type(ty)),
                         )
-                    }),
+                    })
+                    .unwrap_or_else(Parameters::unknown),
                 Type::Dynamic(dynamic) => match dynamic {
                     DynamicType::Todo(_)
                     | DynamicType::TodoUnpack

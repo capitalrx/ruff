@@ -46,10 +46,14 @@ impl super::SyncRequestHandler for ExecuteCommand {
         if command == SupportedCommand::Debug {
             // TODO: Currently we only use the first argument i.e., the first document that's
             // provided but we could expand this to consider all *open* documents.
-            let argument: DebugCommandArgument = params.arguments.into_iter().next().map_or_else(
-                || Ok(DebugCommandArgument::default()),
-                |value| serde_json::from_value(value).with_failure_code(ErrorCode::InvalidParams),
-            )?;
+            let argument: DebugCommandArgument = params
+                .arguments
+                .into_iter()
+                .next()
+                .map(|value| {
+                    serde_json::from_value(value).with_failure_code(ErrorCode::InvalidParams)
+                })
+                .unwrap_or_else(|| Ok(DebugCommandArgument::default()))?;
             return Ok(Some(serde_json::Value::String(
                 debug_information(session, argument.text_document)
                     .with_failure_code(ErrorCode::InternalError)?,

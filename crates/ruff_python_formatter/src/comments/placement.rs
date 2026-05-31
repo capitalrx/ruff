@@ -603,35 +603,34 @@ fn handle_own_line_comment_between_branches<'a>(
     // following branch or if it a trailing comment of the previous body's last statement.
     let comment_indentation = comment_indentation_after(preceding, comment.range(), source);
 
-    let preceding_indentation = indentation(source, &preceding).map_or_else(
-        // If `indentation` returns `None`, then there is leading
-        // content before the preceding node. In this case, we
-        // always treat the comment as being less-indented than the
-        // preceding. For example:
-        //
-        // ```python
-        // if True: pass
-        // # leading on `else`
-        // else:
-        //     pass
-        // ```
-        // Note we even do this if the comment is very indented
-        // (which matches `black`'s behavior as of 2025.11.11)
-        //
-        // ```python
-        // if True: pass
-        //          # leading on `else`
-        // else:
-        //     pass
-        // ```
-        || {
+    let preceding_indentation = indentation(source, &preceding)
+        .map(ruff_text_size::TextLen::text_len)
+        .unwrap_or_else(|| {
+            // If `indentation` returns `None`, then there is leading
+            // content before the preceding node. In this case, we
+            // always treat the comment as being less-indented than the
+            // preceding. For example:
+            //
+            // ```python
+            // if True: pass
+            // # leading on `else`
+            // else:
+            //     pass
+            // ```
+            // Note we even do this if the comment is very indented
+            // (which matches `black`'s behavior as of 2025.11.11)
+            //
+            // ```python
+            // if True: pass
+            //          # leading on `else`
+            // else:
+            //     pass
+            // ```
             comment_indentation
             // This can be any positive number - we just
             // want to hit the `Less` branch below
             + TextSize::new(1)
-        },
-        ruff_text_size::TextLen::text_len,
-    );
+        });
 
     // Compare to the last statement in the body
     match comment_indentation.cmp(&preceding_indentation) {
@@ -1259,7 +1258,11 @@ fn handle_keyword_comment<'a>(
     keyword: &'a ast::Keyword,
     source: &str,
 ) -> CommentPlacement<'a> {
-    let start = keyword.arg.as_ref().map_or(keyword.start(), Ranged::end);
+    let start = keyword
+        .arg
+        .as_ref()
+        .map(Ranged::end)
+        .unwrap_or_else(|| keyword.start());
 
     // If the comment is parenthesized, it should be attached to the value:
     // ```python
@@ -1960,7 +1963,8 @@ fn handle_unary_op_comment<'a>(
     )));
     let up_to = tokenizer
         .find(|token| token.kind == SimpleTokenKind::LParen)
-        .map_or(unary_op.operand.start(), |lparen| lparen.start());
+        .map(|lparen| lparen.start())
+        .unwrap_or_else(|| unary_op.operand.start());
     if comment.end() < up_to && comment.line_position().is_end_of_line() {
         CommentPlacement::dangling(unary_op, comment)
     } else {

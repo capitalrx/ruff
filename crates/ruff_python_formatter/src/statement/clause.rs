@@ -250,7 +250,8 @@ impl<'a> ClauseHeader<'a> {
                 let start_position = header
                     .decorator_list
                     .last()
-                    .map_or_else(|| header.start(), Ranged::end);
+                    .map(Ranged::end)
+                    .unwrap_or_else(|| header.start());
                 find_keyword(
                     StartPosition::ClauseStart(start_position),
                     SimpleTokenKind::Class,
@@ -261,7 +262,8 @@ impl<'a> ClauseHeader<'a> {
                 let start_position = header
                     .decorator_list
                     .last()
-                    .map_or_else(|| header.start(), Ranged::end);
+                    .map(Ranged::end)
+                    .unwrap_or_else(|| header.start());
                 let keyword = if header.is_async {
                     SimpleTokenKind::Async
                 } else {

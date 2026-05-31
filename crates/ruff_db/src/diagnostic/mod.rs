@@ -421,7 +421,8 @@ impl Diagnostic {
     /// secondary codes.
     pub fn secondary_code_or_id(&self) -> &str {
         self.secondary_code()
-            .map_or_else(|| self.inner.id.as_str(), SecondaryCode::as_str)
+            .map(SecondaryCode::as_str)
+            .unwrap_or_else(|| self.inner.id.as_str())
     }
 
     /// Set the secondary code for this diagnostic.

@@ -166,7 +166,8 @@ impl<'a> LogicalLine<'a> {
         let end = tokens
             .iter()
             .rposition(|t| !is_non_logical_token(t.kind()))
-            .map_or(0, |pos| pos + 1);
+            .map(|pos| pos + 1)
+            .unwrap_or_default();
 
         &tokens[..end]
     }

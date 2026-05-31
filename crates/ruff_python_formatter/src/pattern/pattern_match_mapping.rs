@@ -170,8 +170,13 @@ fn find_double_star(pattern: &PatternMatchMapping, source: &str) -> Option<(Text
     // If there's no `rest` element, there's no `**`.
     let rest = rest.as_ref()?;
 
-    let mut tokenizer =
-        SimpleTokenizer::starts_at(patterns.last().map_or(pattern.start(), Ranged::end), source);
+    let mut tokenizer = SimpleTokenizer::starts_at(
+        patterns
+            .last()
+            .map(Ranged::end)
+            .unwrap_or_else(|| pattern.start()),
+        source,
+    );
     let double_star = tokenizer.find(|token| token.kind() == SimpleTokenKind::DoubleStar)?;
 
     Some((double_star.range(), rest.range()))

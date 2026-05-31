@@ -265,8 +265,8 @@ impl RuffSettingsIndex {
         builder.hidden(false);
         builder.threads(
             std::thread::available_parallelism()
-                .map_or(1, std::num::NonZeroUsize::get)
-                .min(12),
+                .map(|parallelism| parallelism.get().min(12))
+                .unwrap_or(1),
         );
         let walker = builder.build_parallel();
 

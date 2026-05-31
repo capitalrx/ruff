@@ -109,7 +109,8 @@ impl<'a, 'b> SubscriptVisitor<'a, 'b> {
         let range = {
             let target_start =
                 parenthesized_range(target.into(), stmt_for.into(), checker.tokens())
-                    .map_or(target.start(), TextRange::start);
+                    .map(TextRange::start)
+                    .unwrap_or_else(|| target.start());
             TextRange::new(target_start, iter.end())
         };
 

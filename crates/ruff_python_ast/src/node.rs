@@ -612,7 +612,10 @@ impl<'a> AnyNodeRef<'a> {
                     body,
                     elif_else_clauses,
                     ..
-                }) => elif_else_clauses.last().map_or(body, |clause| &clause.body),
+                }) => elif_else_clauses
+                    .last()
+                    .map(|clause| &clause.body)
+                    .unwrap_or(body),
 
                 AnyNodeRef::StmtFor(ast::StmtFor { body, orelse, .. })
                 | AnyNodeRef::StmtWhile(ast::StmtWhile { body, orelse, .. }) => {

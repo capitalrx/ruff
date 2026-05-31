@@ -938,7 +938,8 @@ impl Display for FormatCommandError {
                         fs::relativize_path(path).bold(),
                         ":".bold(),
                         err.io_error()
-                            .map_or_else(|| err.to_string(), std::string::ToString::to_string)
+                            .map(std::string::ToString::to_string)
+                            .unwrap_or_else(|| err.to_string())
                     )
                 } else {
                     write!(
@@ -947,7 +948,8 @@ impl Display for FormatCommandError {
                         header = "Encountered error:".bold(),
                         error = err
                             .io_error()
-                            .map_or_else(|| err.to_string(), std::string::ToString::to_string)
+                            .map(std::string::ToString::to_string)
+                            .unwrap_or_else(|| err.to_string())
                     )
                 }
             }

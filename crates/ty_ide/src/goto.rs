@@ -1263,7 +1263,8 @@ impl Ranged for GotoTarget<'_> {
             GotoTarget::ExceptVariable(except) => except
                 .name
                 .as_ref()
-                .map_or(except.range(), |name| name.range),
+                .map(|name| name.range)
+                .unwrap_or_else(|| except.range()),
             GotoTarget::KeywordArgument { keyword, .. } => keyword.arg.as_ref().unwrap().range,
             GotoTarget::PatternMatchRest(rest) => rest.rest.as_ref().unwrap().range,
             GotoTarget::PatternKeywordArgument(keyword) => keyword.attr.range,

@@ -67,7 +67,8 @@ pub(crate) fn capitalized(checker: &Checker, docstring: &Docstring) {
     let trim_start_body = body.trim_start();
     let first_word = trim_start_body
         .find(char::is_whitespace)
-        .map_or(trim_start_body, |idx| &trim_start_body[..idx])
+        .map(|idx| &trim_start_body[..idx])
+        .unwrap_or(trim_start_body)
         .trim_end_matches(['.', '!', '?']);
 
     let mut first_word_chars = first_word.chars();

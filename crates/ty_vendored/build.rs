@@ -5,6 +5,11 @@
 //! whenever the script itself changes, or whenever any files
 //! in `crates/ty_vendored/vendor/typeshed` change.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "Build scripts use the real filesystem directly."
+)]
+
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;

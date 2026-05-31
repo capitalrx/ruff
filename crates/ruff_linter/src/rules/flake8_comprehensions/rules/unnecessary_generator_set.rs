@@ -134,7 +134,8 @@ pub(crate) fn unnecessary_generator_set(checker: &Checker, call: &ast::ExprCall)
         let right_brace_loc = after_arg_tokens
             .iter()
             .find(|token| token.kind() == TokenKind::Comma)
-            .map_or(call.arguments.end(), Ranged::end)
+            .map(Ranged::end)
+            .unwrap_or_else(|| call.arguments.end())
             - TextSize::from(1);
         let call_end = Edit::replacement(
             pad_end("}", call.range(), checker.locator(), checker.semantic()),

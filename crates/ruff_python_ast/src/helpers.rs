@@ -968,7 +968,7 @@ pub fn format_import_from(level: u32, module: Option<&str>) -> Cow<'_, str> {
         (0, Some(module)) => Cow::Borrowed(module),
         (level, module) => {
             let mut module_name =
-                String::with_capacity((level as usize) + module.map_or(0, str::len));
+                String::with_capacity((level as usize) + module.map(str::len).unwrap_or_default());
             for _ in 0..level {
                 module_name.push('.');
             }
@@ -992,8 +992,9 @@ pub fn format_import_from(level: u32, module: Option<&str>) -> Cow<'_, str> {
 /// assert_eq!(format_import_from_member(1, Some("foo"), "bar"), ".foo.bar".to_string());
 /// ```
 pub fn format_import_from_member(level: u32, module: Option<&str>, member: &str) -> String {
-    let mut qualified_name =
-        String::with_capacity((level as usize) + module.map_or(0, str::len) + 1 + member.len());
+    let mut qualified_name = String::with_capacity(
+        (level as usize) + module.map(str::len).unwrap_or_default() + 1 + member.len(),
+    );
     if level > 0 {
         for _ in 0..level {
             qualified_name.push('.');
@@ -1672,7 +1673,10 @@ pub fn generate_comparison(
     source: &str,
 ) -> String {
     let start = left.start();
-    let end = comparators.last().map_or_else(|| left.end(), Ranged::end);
+    let end = comparators
+        .last()
+        .map(Ranged::end)
+        .unwrap_or_else(|| left.end());
     let mut contents = String::with_capacity(usize::from(end - start));
 
     // Add the left side of the comparison.

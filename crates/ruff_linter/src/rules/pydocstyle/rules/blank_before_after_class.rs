@@ -276,7 +276,10 @@ pub(crate) fn blank_before_after_class(checker: &Checker, docstring: &Docstring)
         }
 
         let mut blank_lines_after = 0usize;
-        let mut blank_lines_end = first_line.as_ref().map_or(docstring.end(), Line::end);
+        let mut blank_lines_end = first_line
+            .as_ref()
+            .map(Line::end)
+            .unwrap_or_else(|| docstring.end());
 
         for line in lines {
             if line.trim_whitespace().is_empty() {

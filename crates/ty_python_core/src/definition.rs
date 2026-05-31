@@ -967,7 +967,8 @@ impl<'db> DefinitionKind<'db> {
                 .node(module)
                 .name
                 .as_ref()
-                .map_or_else(|| handler.node(module).range(), Ranged::range),
+                .map(Ranged::range)
+                .unwrap_or_else(|| handler.node(module).range()),
             DefinitionKind::TypeVar(type_var) => type_var.node(module).name.range(),
             DefinitionKind::ParamSpec(param_spec) => param_spec.node(module).name.range(),
             DefinitionKind::TypeVarTuple(type_var_tuple) => {
@@ -1309,7 +1310,10 @@ impl ImportFromSubmoduleDefinitionKind {
         };
 
         // Find the start of the target component (after the previous dot, or string start).
-        let start_offset = module_str[..end_offset].rfind('.').map_or(0, |pos| pos + 1);
+        let start_offset = module_str[..end_offset]
+            .rfind('.')
+            .map(|pos| pos + 1)
+            .unwrap_or_default();
 
         let Ok(start) = TextSize::try_from(start_offset) else {
             return module_ident.range();

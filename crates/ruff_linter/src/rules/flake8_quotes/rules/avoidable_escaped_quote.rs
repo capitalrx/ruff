@@ -339,7 +339,8 @@ fn check_interpolated_string(
             // element (e.g., `f"hello"`).
             elements
                 .last()
-                .map_or_else(|| start_edit.end(), Ranged::end),
+                .map(Ranged::end)
+                .unwrap_or_else(|| start_edit.end()),
             // Quote char
             TextSize::new(1),
         ),

@@ -258,7 +258,8 @@ impl<'a> Line<'a> {
     pub fn as_str(&self) -> &'a str {
         let newline_len = self
             .line_ending()
-            .map_or(0, |line_ending| line_ending.len());
+            .map(|line_ending| line_ending.len())
+            .unwrap_or_default();
         &self.text[..self.text.len() - newline_len]
     }
 

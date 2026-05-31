@@ -187,16 +187,14 @@ impl Configuration {
             per_file_target_version: per_file_target_version.clone(),
             line_width: self
                 .line_length
-                .map_or(format_defaults.line_width, |length| {
-                    ruff_formatter::LineWidth::from(NonZeroU16::from(length))
-                }),
+                .map(|length| ruff_formatter::LineWidth::from(NonZeroU16::from(length)))
+                .unwrap_or(format_defaults.line_width),
             line_ending: format.line_ending.unwrap_or(format_defaults.line_ending),
             indent_style: format.indent_style.unwrap_or(format_defaults.indent_style),
             indent_width: self
                 .indent_width
-                .map_or(format_defaults.indent_width, |tab_size| {
-                    ruff_formatter::IndentWidth::from(NonZeroU8::from(tab_size))
-                }),
+                .map(|tab_size| ruff_formatter::IndentWidth::from(NonZeroU8::from(tab_size)))
+                .unwrap_or(format_defaults.indent_width),
             quote_style,
             nested_string_quote_style: format
                 .nested_string_quote_style
@@ -1655,10 +1653,9 @@ fn warn_about_deprecated_top_level_lint_options(
         .map(|option| format!("- '{option}' -> 'lint.{option}'"))
         .join("\n  ");
 
-    let thing_to_update = path.map_or_else(
-        || String::from("your `--config` CLI arguments"),
-        |path| format!("`{}`", fs::relativize_path(path)),
-    );
+    let thing_to_update = path
+        .map(|path| format!("`{}`", fs::relativize_path(path)))
+        .unwrap_or_else(|| String::from("your `--config` CLI arguments"));
 
     warn_user_once_by_message!(
         "The top-level linter settings are deprecated in favour of their counterparts in the `lint` section. \

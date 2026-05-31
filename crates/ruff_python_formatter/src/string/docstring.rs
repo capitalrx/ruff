@@ -1258,7 +1258,8 @@ impl<'src> CodeExampleRst<'src> {
             .lines
             .iter()
             .rposition(has_non_whitespace)
-            .map_or(0, |i| i + 1);
+            .map(|i| i + 1)
+            .unwrap_or_default();
         let trailing_lines = self.lines.split_off(first_trailing_empty_line);
         queue.push_back(CodeExampleAddAction::Format {
             kind: CodeExampleKind::Rst(self),

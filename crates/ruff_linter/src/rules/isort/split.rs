@@ -8,7 +8,8 @@ fn find_block_index(forced_separate: &[String], imp: &dyn Importable) -> usize {
     forced_separate
         .iter()
         .position(|pattern| imp.module_base().starts_with(pattern))
-        .map_or(0, |position| position + 1)
+        .map(|position| position + 1)
+        .unwrap_or_default()
 }
 
 /// Split the import block into multiple blocks, where the first block is the

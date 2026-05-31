@@ -133,7 +133,8 @@ pub(crate) fn unnecessary_generator_list(checker: &Checker, call: &ast::ExprCall
         let right_bracket_loc = after_arg_tokens
             .iter()
             .find(|token| token.kind() == TokenKind::Comma)
-            .map_or(call.arguments.end(), Ranged::end)
+            .map(Ranged::end)
+            .unwrap_or_else(|| call.arguments.end())
             - TextSize::from(1);
         let call_end = Edit::replacement("]".to_string(), right_bracket_loc, call.end());
 

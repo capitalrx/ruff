@@ -47,7 +47,8 @@ impl PylintRenderer<'_> {
 
             let code = diagnostic
                 .secondary_code()
-                .map_or_else(|| diagnostic.name(), SecondaryCode::as_str);
+                .map(SecondaryCode::as_str)
+                .unwrap_or_else(|| diagnostic.name());
 
             let row = row.unwrap_or_default();
 

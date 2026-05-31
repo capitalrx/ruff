@@ -396,12 +396,12 @@ impl<'db> TypeInferenceBuilder<'db, '_> {
             self.infer_expression(&kw.value, TypeContext::default());
         }
 
-        let start = start_kw.map_or(EnumStart::Literal(1), |kw| {
-            self.infer_enum_start_argument(&kw.value)
-        });
-        let (mixin_type, valid_mixin_type) = type_kw.map_or((None, true), |kw| {
-            self.infer_enum_mixin_argument(&kw.value, base_class)
-        });
+        let start = start_kw
+            .map(|kw| self.infer_enum_start_argument(&kw.value))
+            .unwrap_or(EnumStart::Literal(1));
+        let (mixin_type, valid_mixin_type) = type_kw
+            .map(|kw| self.infer_enum_mixin_argument(&kw.value, base_class))
+            .unwrap_or((None, true));
 
         // Only 1 extra positional arg is allowed (the `names` parameter).
         // `Enum("Color", "RED", "GREEN")` is invalid at runtime.

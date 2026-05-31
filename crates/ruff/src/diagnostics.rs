@@ -64,7 +64,9 @@ impl Diagnostics {
             SourceError::Io(_)
             | SourceError::Notebook(NotebookError::Io(_) | NotebookError::Json(_)) => {
                 if settings.rules.enabled(Rule::IOError) {
-                    let name = path.map_or_else(|| "-".into(), Path::to_string_lossy);
+                    let name = path
+                        .map(Path::to_string_lossy)
+                        .unwrap_or_else(|| "-".into());
                     let source_file = SourceFileBuilder::new(name, "").finish();
                     Self::new(
                         vec![
@@ -99,7 +101,9 @@ impl Diagnostics {
                 | NotebookError::InvalidSchema(_)
                 | NotebookError::InvalidFormat(_),
             ) => {
-                let name = path.map_or_else(|| "-".into(), Path::to_string_lossy);
+                let name = path
+                    .map(Path::to_string_lossy)
+                    .unwrap_or_else(|| "-".into());
                 let dummy = SourceFileBuilder::new(name, "").finish();
                 Self::new(
                     vec![Diagnostic::invalid_syntax(dummy, err, TextRange::default())],
@@ -471,7 +475,8 @@ pub(crate) fn lint_stdin(
 
     let notebook_indexes = if let SourceKind::IpyNotebook(notebook) = transformed {
         FxHashMap::from_iter([(
-            path.map_or_else(|| "-".into(), |path| path.to_string_lossy().to_string()),
+            path.map(|path| path.to_string_lossy().to_string())
+                .unwrap_or_else(|| "-".into()),
             notebook.into_index(),
         )])
     } else {

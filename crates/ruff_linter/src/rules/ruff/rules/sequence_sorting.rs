@@ -681,9 +681,10 @@ impl<'a> LineState<'a> {
             })
         } else {
             self.comment_in_line
-                .map_or(StringSequenceLine::Empty, |comment_range| {
+                .map(|comment_range| {
                     StringSequenceLine::JustAComment(LineWithJustAComment(comment_range))
                 })
+                .unwrap_or_default()
         }
     }
 }
@@ -722,10 +723,11 @@ impl LineWithItems<'_> {
 /// - A line that has one or more string elements,
 ///   and may also have a trailing comment.
 /// - An entirely empty line.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 enum StringSequenceLine<'a> {
     JustAComment(LineWithJustAComment),
     OneOrMoreItems(LineWithItems<'a>),
+    #[default]
     Empty,
 }
 

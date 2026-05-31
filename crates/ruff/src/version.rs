@@ -59,7 +59,8 @@ pub(crate) fn version() -> VersionInfo {
         last_tag: option_env_str!("RUFF_LAST_TAG"),
         commits_since_last_tag: option_env_str!("RUFF_LAST_TAG_DISTANCE")
             .as_deref()
-            .map_or(0, |value| value.parse::<u32>().unwrap_or(0)),
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or_default(),
     });
 
     VersionInfo {

@@ -563,7 +563,8 @@ impl<'db> StaticClassLiteral<'db> {
             let decorator_callable = decorator
                 .expression
                 .as_call_expr()
-                .map_or(&decorator.expression, |call| &call.func);
+                .map(|call| call.func.as_ref())
+                .unwrap_or(&decorator.expression);
 
             definition_expression_type(db, class_definition, decorator_callable)
                 .as_function_literal()

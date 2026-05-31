@@ -164,7 +164,10 @@ impl DictItem {
 impl Ranged for DictItem {
     fn range(&self) -> TextRange {
         TextRange::new(
-            self.key.as_ref().map_or(self.value.start(), Ranged::start),
+            self.key
+                .as_ref()
+                .map(Ranged::start)
+                .unwrap_or_else(|| self.value.start()),
             self.value.end(),
         )
     }
@@ -3182,7 +3185,11 @@ impl Parameters {
     /// non-variadic ones (e.g. `def foo(**kwargs, a):`).
     pub fn iter_source_order(&self) -> ParametersSourceOrderIterator<'_> {
         let mut variadics = [self.vararg.as_deref(), self.kwarg.as_deref()];
-        variadics.sort_by_key(|param| param.map_or(TextSize::new(u32::MAX), Ranged::start));
+        variadics.sort_by_key(|param| {
+            param
+                .map(Ranged::start)
+                .unwrap_or_else(|| TextSize::new(u32::MAX))
+        });
 
         ParametersSourceOrderIterator {
             next_non_variadic_peeked: None,
@@ -3379,7 +3386,8 @@ impl<'a> Iterator for ParametersSourceOrderIterator<'a> {
         // non-variadic parameter, emit it first.
         let next_non_variadic_start = self
             .peek_next_non_variadic()
-            .map_or(TextSize::new(u32::MAX), Ranged::start);
+            .map(Ranged::start)
+            .unwrap_or_else(|| TextSize::new(u32::MAX));
 
         if let Some(variadic) = self.next_variadic_before(next_non_variadic_start) {
             return Some(AnyParameterRef::Variadic(variadic));

@@ -33,7 +33,7 @@ pub(super) fn test_expression(expr: &Expr, semantic: &SemanticModel) -> Resoluti
         Expr::Name(name) => {
             semantic
                 .resolve_name(name)
-                .map_or(Resolution::IrrelevantBinding, |id| {
+                .map(|id| {
                     match &semantic.binding(id).kind {
                         BindingKind::Argument => {
                             // Avoid, e.g., `self.values`.
@@ -57,6 +57,7 @@ pub(super) fn test_expression(expr: &Expr, semantic: &SemanticModel) -> Resoluti
                         _ => Resolution::IrrelevantBinding,
                     }
                 })
+                .unwrap_or(Resolution::IrrelevantBinding)
         }
         _ => Resolution::RelevantLocal,
     }

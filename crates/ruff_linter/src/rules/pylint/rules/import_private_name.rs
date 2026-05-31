@@ -141,20 +141,25 @@ pub(crate) fn import_private_name(checker: &Checker, scope: &Scope) {
         let range = match binding.source.map(|id| checker.semantic().statement(id)) {
             Some(ast::Stmt::ImportFrom(ast::StmtImportFrom { module, names, .. })) => {
                 if index < import_info.module_name.len() {
-                    module.as_ref().map_or(binding.range(), |module| {
-                        SimpleTokenizer::starts_at(module.start(), checker.locator().contents())
-                            .skip_trivia()
-                            .find(|token| {
-                                token.kind == SimpleTokenKind::Name
-                                    && checker.locator().slice(token.range()) == *private_name
-                            })
-                            .map_or(binding.range(), |token| token.range())
-                    })
+                    module
+                        .as_ref()
+                        .map(|module| {
+                            SimpleTokenizer::starts_at(module.start(), checker.locator().contents())
+                                .skip_trivia()
+                                .find(|token| {
+                                    token.kind == SimpleTokenKind::Name
+                                        && checker.locator().slice(token.range()) == *private_name
+                                })
+                                .map(|token| token.range())
+                                .unwrap_or_else(|| binding.range())
+                        })
+                        .unwrap_or_else(|| binding.range())
                 } else {
                     names
                         .iter()
                         .find(|alias| alias.name.as_str() == import_info.member_name)
-                        .map_or(binding.range(), |alias| alias.name.range())
+                        .map(|alias| alias.name.range())
+                        .unwrap_or_else(|| binding.range())
                 }
             }
             _ => binding.range(),

@@ -897,7 +897,8 @@ impl LinterSettings {
     pub fn resolve_target_version(&self, path: &Path) -> TargetVersion {
         self.per_file_target_version
             .is_match(path)
-            .map_or(self.unresolved_target_version, TargetVersion::from)
+            .map(TargetVersion::from)
+            .unwrap_or(self.unresolved_target_version)
     }
 }
 

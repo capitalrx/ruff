@@ -4,13 +4,15 @@
 pub fn leading_words(line: &str) -> &str {
     let line = line.trim();
     line.find(|char: char| !char.is_alphanumeric() && !char.is_whitespace())
-        .map_or(line, |index| &line[..index])
+        .map(|index| &line[..index])
+        .unwrap_or(line)
 }
 
 /// Extract the leading whitespace from a line of text within a Python docstring.
 pub fn leading_space(line: &str) -> &str {
     line.find(|char: char| !char.is_whitespace())
-        .map_or(line, |index| &line[..index])
+        .map(|index| &line[..index])
+        .unwrap_or(line)
 }
 
 /// Replace any non-whitespace characters from an indentation string within a Python docstring.

@@ -625,9 +625,8 @@ impl<'db> SemanticTokenVisitor<'db> {
             let token_type = match any_param {
                 // For non-variadic parameters in function defs, preserve self/cls classification.
                 ast::AnyParameterRef::NonVariadic(_) => func
-                    .map_or(SemanticTokenType::Parameter, |func| {
-                        self.classify_parameter(parameter, param_index == 0, func)
-                    }),
+                    .map(|func| self.classify_parameter(parameter, param_index == 0, func))
+                    .unwrap_or(SemanticTokenType::Parameter),
                 ast::AnyParameterRef::Variadic(_) => SemanticTokenType::Parameter,
             };
 

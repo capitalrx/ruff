@@ -80,10 +80,13 @@ impl Serialize for SerializedMessages<'_> {
                             .unwrap_or_default()
                     };
 
-                    let path = self.project_dir.as_ref().map_or_else(
-                        || file.relative_path(self.resolver).display().to_string(),
-                        |project_dir| relativize_path_to(file.path(self.resolver), project_dir),
-                    );
+                    let path = self
+                        .project_dir
+                        .as_ref()
+                        .map(|project_dir| {
+                            relativize_path_to(file.path(self.resolver), project_dir)
+                        })
+                        .unwrap_or_else(|| file.relative_path(self.resolver).display().to_string());
 
                     Location { path, positions }
                 })

@@ -78,11 +78,9 @@ impl<'a> TypingTarget<'a> {
         let semantic = checker.semantic();
         match expr {
             Expr::Subscript(ast::ExprSubscript { value, slice, .. }) => {
-                semantic.resolve_qualified_name(value).map_or(
-                    // If we can't resolve the call path, it must be defined
-                    // in the same file and could be a type alias.
-                    Some(TypingTarget::Unknown),
-                    |qualified_name| {
+                semantic
+                    .resolve_qualified_name(value)
+                    .map(|qualified_name| {
                         if semantic.match_typing_qualified_name(&qualified_name, "Optional") {
                             Some(TypingTarget::Optional(Some(slice.as_ref())))
                         } else if semantic.match_typing_qualified_name(&qualified_name, "Literal") {
@@ -101,8 +99,10 @@ impl<'a> TypingTarget<'a> {
                                 Some(TypingTarget::Unknown)
                             }
                         }
-                    },
-                )
+                    })
+                    // If we can't resolve the call path, it must be defined
+                    // in the same file and could be a type alias.
+                    .unwrap_or(Some(TypingTarget::Unknown))
             }
             Expr::BinOp(ast::ExprBinOp {
                 left,
@@ -126,11 +126,9 @@ impl<'a> TypingTarget<'a> {
                         Some(TypingTarget::ForwardReference(inner))
                     }
                 }),
-            _ => semantic.resolve_qualified_name(expr).map_or(
-                // If we can't resolve the call path, it must be defined in the
-                // same file, so we assume it's `Any` as it could be a type alias.
-                Some(TypingTarget::Unknown),
-                |qualified_name| {
+            _ => semantic
+                .resolve_qualified_name(expr)
+                .map(|qualified_name| {
                     if semantic.match_typing_qualified_name(&qualified_name, "Optional") {
                         Some(TypingTarget::Optional(None))
                     } else if semantic.match_typing_qualified_name(&qualified_name, "Literal") {
@@ -156,8 +154,10 @@ impl<'a> TypingTarget<'a> {
                     } else {
                         Some(TypingTarget::Known)
                     }
-                },
-            ),
+                })
+                // If we can't resolve the call path, it must be defined in the
+                // same file, so we assume it's `Any` as it could be a type alias.
+                .unwrap_or(Some(TypingTarget::Unknown)),
         }
     }
 

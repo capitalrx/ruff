@@ -124,7 +124,8 @@ impl ConditionFlowSnapshot {
         } = self;
         snapshots
             .as_ref()
-            .map_or_else(|| fallback, |snapshots| &snapshots.truthy)
+            .map(|snapshots| &snapshots.truthy)
+            .unwrap_or(fallback)
             .clone()
     }
     fn falsy(&self) -> FlowSnapshot {
@@ -134,7 +135,8 @@ impl ConditionFlowSnapshot {
         } = self;
         snapshots
             .as_ref()
-            .map_or_else(|| fallback, |snapshots| &snapshots.falsy)
+            .map(|snapshots| &snapshots.falsy)
+            .unwrap_or(fallback)
             .clone()
     }
 }

@@ -495,19 +495,20 @@ fn typed_dict_subscript<'db>(
         ));
     };
 
-    typed_dict.items(db).get(key).map_or_else(
-        || {
-            Err(SubscriptError::new(
+    typed_dict
+        .items(db)
+        .get(key)
+        .map(|field| field.declared_ty)
+        .ok_or_else(|| {
+            SubscriptError::new(
                 Type::unknown(),
                 SubscriptErrorKind::InvalidTypedDictKey {
                     typed_dict,
                     slice_ty,
                     full_object_ty: None,
                 },
-            ))
-        },
-        |field| Ok(field.declared_ty),
-    )
+            )
+        })
 }
 
 impl<'db> Type<'db> {

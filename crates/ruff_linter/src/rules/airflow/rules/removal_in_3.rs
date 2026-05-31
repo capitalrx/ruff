@@ -1160,7 +1160,8 @@ fn diagnostic_for_argument(
     let range = keyword
         .arg
         .as_ref()
-        .map_or_else(|| keyword.range(), Ranged::range);
+        .map(Ranged::range)
+        .unwrap_or_else(|| keyword.range());
     let mut diagnostic = checker.report_diagnostic(
         Airflow3Removal {
             deprecated: deprecated.to_string(),

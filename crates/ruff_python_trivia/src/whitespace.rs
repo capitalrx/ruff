@@ -48,7 +48,8 @@ pub const fn is_python_whitespace(c: char) -> bool {
 /// Extract the leading indentation from a line.
 pub fn leading_indentation(line: &str) -> &str {
     line.find(|char: char| !is_python_whitespace(char))
-        .map_or(line, |index| &line[..index])
+        .map(|index| &line[..index])
+        .unwrap_or(line)
 }
 
 pub trait PythonWhitespace {

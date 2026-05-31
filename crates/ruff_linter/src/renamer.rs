@@ -140,7 +140,9 @@ impl Renamer {
             }
         });
 
-        let scope = scope_id.map_or(scope, |scope_id| &semantic.scopes[scope_id]);
+        let scope = scope_id
+            .map(|scope_id| &semantic.scopes[scope_id])
+            .unwrap_or(scope);
         edits.extend(Renamer::rename_in_scope(
             name, target, scope, semantic, stylist,
         ));

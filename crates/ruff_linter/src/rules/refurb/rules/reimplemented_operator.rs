@@ -226,7 +226,7 @@ impl FunctionLike<'_> {
 /// Convert the slice expression to the string representation of `slice` call.
 /// For example, expression `1:2` will be `slice(1, 2)`, and `:` will be `slice(None)`.
 fn slice_expr_to_slice_call(slice: &ExprSlice, locator: &Locator) -> String {
-    let stringify = |expr: Option<&Expr>| expr.map_or("None", |expr| locator.slice(expr));
+    let stringify = |expr: Option<&Expr>| expr.map(|expr| locator.slice(expr)).unwrap_or("None");
     match (
         slice.lower.as_deref(),
         slice.upper.as_deref(),

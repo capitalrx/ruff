@@ -1076,19 +1076,17 @@ impl<'db> Signature<'db> {
     ) -> Self {
         let signature_specialization =
             self.partial_application_specialization(db, partial_application, specialization);
-        let signature = signature_specialization.map_or_else(
-            || self.clone(),
-            |specialization| self.apply_specialization(db, specialization),
-        );
+        let signature = signature_specialization
+            .map(|specialization| self.apply_specialization(db, specialization))
+            .unwrap_or_else(|| self.clone());
 
         let parameters = signature.parameters().as_slice();
-        let return_ty = specialization.map_or_else(
-            || unspecialized_return_ty,
-            |specialization| {
+        let return_ty = specialization
+            .map(|specialization| {
                 unspecialized_return_ty
                     .apply_specialization(db, signature_specialization.unwrap_or(specialization))
-            },
-        );
+            })
+            .unwrap_or(unspecialized_return_ty);
 
         let mut remaining = Vec::with_capacity(parameters.len());
         let mut first_keyword_bound_positional_or_keyword = None;
@@ -1097,10 +1095,10 @@ impl<'db> Signature<'db> {
                 continue;
             }
 
-            let parameter = partial_application.keyword_default(index).map_or_else(
-                || parameter.clone(),
-                |default_ty| parameter.clone().with_default_type(default_ty),
-            );
+            let parameter = partial_application
+                .keyword_default(index)
+                .map(|default_ty| parameter.clone().with_default_type(default_ty))
+                .unwrap_or_else(|| parameter.clone());
 
             if first_keyword_bound_positional_or_keyword.is_none()
                 && partial_application.is_keyword_bound(index)

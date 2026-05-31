@@ -41,7 +41,7 @@ impl FormatNodeRule<StmtFor> for FormatStmtFor {
 
         let comments = f.context().comments().clone();
         let dangling_comments = comments.dangling(item);
-        let body_start = body.first().map_or(iter.end(), Stmt::start);
+        let body_start = body.first().map(Stmt::start).unwrap_or_else(|| iter.end());
         let or_else_comments_start =
             dangling_comments.partition_point(|comment| comment.end() < body_start);
 

@@ -862,13 +862,14 @@ impl ExpressionsScopeMap {
     }
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, get_size2::GetSize)]
+#[derive(Debug, Copy, Clone, Default, PartialEq, Eq, get_size2::GetSize)]
 pub enum Truthiness {
     /// For an object `x`, `bool(x)` will always return `True`
     AlwaysTrue,
     /// For an object `x`, `bool(x)` will always return `False`
     AlwaysFalse,
     /// For an object `x`, `bool(x)` could return either `True` or `False`
+    #[default]
     Ambiguous,
 }
 

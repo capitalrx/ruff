@@ -99,7 +99,8 @@ impl Identifier for Alias {
     fn identifier(&self) -> TextRange {
         self.asname
             .as_ref()
-            .map_or_else(|| self.name.range(), Ranged::range)
+            .map(Ranged::range)
+            .unwrap_or_else(|| self.name.range())
     }
 }
 

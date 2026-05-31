@@ -183,7 +183,8 @@ impl<'db> CallableItem<'db> {
 
         self.as_constructor()
             .and_then(|binding| binding.downstream_constructor())
-            .map_or(Ok(()), |bindings| bindings.as_result(db))
+            .map(|bindings| bindings.as_result(db))
+            .unwrap_or(Ok(()))
     }
 
     fn has_own_diagnostics(&self) -> bool {
@@ -194,9 +195,8 @@ impl<'db> CallableItem<'db> {
         let priority = self.callable().error_priority();
         self.as_constructor()
             .and_then(|binding| binding.downstream_constructor())
-            .map_or(priority, |bindings| {
-                priority.max(bindings.error_priority(db))
-            })
+            .map(|bindings| priority.max(bindings.error_priority(db)))
+            .unwrap_or(priority)
     }
 
     fn is_callable(&self) -> bool {
@@ -3474,7 +3474,8 @@ impl<'db> CallableBinding<'db> {
                         let argument_type = slot.variadic_argument.unwrap_or_else(|| {
                             current_slots
                                 .get(slot_index)
-                                .map_or(Type::unknown(), |slot| slot.argument)
+                                .map(|slot| slot.argument)
+                                .unwrap_or_else(Type::unknown)
                         });
                         union_argument_type_builders[slot_index]
                             .add_in_place(argument_type.top_materialization(db));
@@ -5805,9 +5806,8 @@ impl<'db> Binding<'db> {
 
         let parameter_type = specialized_overload
             .specialization()
-            .map_or(parameter_type, |specialization| {
-                parameter_type.apply_specialization(db, specialization)
-            });
+            .map(|specialization| parameter_type.apply_specialization(db, specialization))
+            .unwrap_or(parameter_type);
 
         (!parameter_type.has_dynamic(db) && !parameter_type.has_typevar_or_typevar_instance(db))
             .then_some(parameter_type)

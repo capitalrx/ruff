@@ -146,23 +146,21 @@ impl<'db> Mro<'db> {
                     *single_base,
                     Some(ClassLiteral::Static(class_literal)),
                 )
-                .map_or_else(
-                    || {
-                        Err(StaticMroErrorKind::InvalidBases(Box::from([(
-                            0,
-                            *single_base,
-                        )])))
-                    },
-                    |single_base| {
-                        if single_base.has_cyclic_mro(db) {
-                            Err(StaticMroErrorKind::InheritanceCycle)
-                        } else {
-                            Ok(std::iter::once(ClassBase::Class(class))
-                                .chain(single_base.mro(db, specialization))
-                                .collect())
-                        }
-                    },
-                )
+                .map(|single_base| {
+                    if single_base.has_cyclic_mro(db) {
+                        Err(StaticMroErrorKind::InheritanceCycle)
+                    } else {
+                        Ok(std::iter::once(ClassBase::Class(class))
+                            .chain(single_base.mro(db, specialization))
+                            .collect())
+                    }
+                })
+                .unwrap_or_else(|| {
+                    Err(StaticMroErrorKind::InvalidBases(Box::from([(
+                        0,
+                        *single_base,
+                    )])))
+                })
                 .map_err(|err| err.into_mro_error(db, class))
             }
 

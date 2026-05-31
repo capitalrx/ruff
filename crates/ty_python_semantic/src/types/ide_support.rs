@@ -651,8 +651,11 @@ fn displayed_parameters_for_signature<'db>(
     // Apply any inferred specialization to displayed parameter types so
     // call-site substitutions are reflected in the rendered signature. For
     // example, if `_KT` was inferred as `str`, display `str` instead of `_KT`.
-    let apply_specialization =
-        |ty: Type<'db>| specialization.map_or(ty, |spec| ty.apply_specialization(db, spec));
+    let apply_specialization = |ty: Type<'db>| {
+        specialization
+            .map(|spec| ty.apply_specialization(db, spec))
+            .unwrap_or(ty)
+    };
     let parameters = signature.parameters();
 
     match parameters.kind() {
@@ -827,8 +830,9 @@ fn resolve_single_overload<'db>(
 }
 
 /// Whether a call argument is interpreted as a value expression or a type expression.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CallArgumentForm {
+    #[default]
     Unknown,
     Value,
     Type,
@@ -929,10 +933,12 @@ pub fn call_argument_forms(
             let Some(argument_form) = argument_forms.get_mut(arg_index) else {
                 break;
             };
-            *argument_form = form.map_or(CallArgumentForm::Unknown, |form| match form {
-                ParameterForm::Value => CallArgumentForm::Value,
-                ParameterForm::Type => CallArgumentForm::Type,
-            });
+            *argument_form = form
+                .map(|form| match form {
+                    ParameterForm::Value => CallArgumentForm::Value,
+                    ParameterForm::Type => CallArgumentForm::Type,
+                })
+                .unwrap_or_default();
         }
         return argument_forms;
     };
