@@ -1,0 +1,177 @@
+---
+source: crates/ruff_linter/src/rules/ruff/mod.rs
+assertion_line: 824
+---
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:53:15
+   |
+52 | # Integer literals
+53 | d20 = Decimal(1)  # RUF076
+   |               ^
+54 | d21 = Decimal(0)  # RUF076
+55 | d22 = Decimal(0xAB)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:54:15
+   |
+52 | # Integer literals
+53 | d20 = Decimal(1)  # RUF076
+54 | d21 = Decimal(0)  # RUF076
+   |               ^
+55 | d22 = Decimal(0xAB)  # RUF076
+56 | d23 = decimal.Decimal(42)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:55:15
+   |
+53 | d20 = Decimal(1)  # RUF076
+54 | d21 = Decimal(0)  # RUF076
+55 | d22 = Decimal(0xAB)  # RUF076
+   |               ^^^^
+56 | d23 = decimal.Decimal(42)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:56:23
+   |
+54 | d21 = Decimal(0)  # RUF076
+55 | d22 = Decimal(0xAB)  # RUF076
+56 | d23 = decimal.Decimal(42)  # RUF076
+   |                       ^^
+57 |
+58 | # Unary ops on integers
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:59:15
+   |
+58 | # Unary ops on integers
+59 | d24 = Decimal(+1)  # RUF076
+   |               ^^
+60 | d25 = Decimal(-1)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:60:15
+   |
+58 | # Unary ops on integers
+59 | d24 = Decimal(+1)  # RUF076
+60 | d25 = Decimal(-1)  # RUF076
+   |               ^^
+61 |
+62 | # Boolean literals (subclass of int)
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:63:15
+   |
+62 | # Boolean literals (subclass of int)
+63 | d26 = Decimal(True)  # RUF076
+   |               ^^^^
+64 | d27 = Decimal(False)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:64:15
+   |
+62 | # Boolean literals (subclass of int)
+63 | d26 = Decimal(True)  # RUF076
+64 | d27 = Decimal(False)  # RUF076
+   |               ^^^^^
+65 |
+66 | # Complex literals
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:67:15
+   |
+66 | # Complex literals
+67 | d28 = Decimal(1j)  # RUF076
+   |               ^^
+68 |
+69 | # Bytes literal
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:70:15
+   |
+69 | # Bytes literal
+70 | d29 = Decimal(b"123")  # RUF076
+   |               ^^^^^^
+71 |
+72 | # Variables with int annotation
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:74:15
+   |
+72 | # Variables with int annotation
+73 | x: int = 42
+74 | d30 = Decimal(x)  # RUF076
+   |               ^
+75 |
+76 | # Variables with float annotation
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:78:15
+   |
+76 | # Variables with float annotation
+77 | y: float = 3.14
+78 | d31 = Decimal(y)  # RUF076
+   |               ^
+79 |
+80 | # Keyword argument with non-string value
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:81:21
+   |
+80 | # Keyword argument with non-string value
+81 | d32 = Decimal(value=1)  # RUF076
+   |                     ^
+82 | d33 = Decimal(value=0xFF)  # RUF076
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:82:21
+   |
+80 | # Keyword argument with non-string value
+81 | d32 = Decimal(value=1)  # RUF076
+82 | d33 = Decimal(value=0xFF)  # RUF076
+   |                     ^^^^
+83 |
+84 | # Function parameter annotated as int
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:86:28
+   |
+84 | # Function parameter annotated as int
+85 | def process_int(n: int):
+86 |     return decimal.Decimal(n)  # RUF076
+   |                            ^
+87 |
+88 | # Function parameter annotated as float
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+  --> RUF076.py:90:28
+   |
+88 | # Function parameter annotated as float
+89 | def process_float(f: float):
+90 |     return decimal.Decimal(f)  # RUF076
+   |                            ^
+91 |
+92 | # ===== Edge cases =====
+   |
+
+RUF076 `Decimal()` called with a non-string argument
+   --> RUF076.py:102:23
+    |
+101 | # Re-test with fully qualified after shadow
+102 | d41 = decimal.Decimal(1)  # RUF076: still resolves to real decimal.Decimal
+    |                       ^
+    |
