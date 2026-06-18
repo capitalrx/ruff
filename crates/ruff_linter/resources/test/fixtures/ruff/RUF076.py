@@ -44,6 +44,9 @@ d13 = Decimal(obj.value)
 # Function call result (Unknown - not reported)
 d14 = Decimal(str(100))
 
+# Untyped variable assigned a string literal (should NOT trigger)
+x_untyped = "12"
+d15 = Decimal(x_untyped)
 # ===== INVALID cases (should trigger RUF076) =====
 
 # Integer literals

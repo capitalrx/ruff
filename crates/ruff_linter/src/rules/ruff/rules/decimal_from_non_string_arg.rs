@@ -141,5 +141,22 @@ fn is_known_non_string_binding(checker: &Checker, expr: &Expr) -> bool {
     }
 
     // If it's annotated as int or float, it's definitely bad
-    typing::is_int(binding, semantic) || typing::is_float(binding, semantic)
+    if typing::is_int(binding, semantic) || typing::is_float(binding, semantic) {
+        return true;
+    }
+
+    // If there's an obvious literal assignment (like the `x = "12"` example), treat the
+    // binding as string-typed and do not report. This uses the existing helper
+    // that resolves a binding's assigned value when possible.
+    if let Some(value) = typing::find_binding_value(binding, semantic) {
+        match value {
+            // String literal or f-string
+            Expr::StringLiteral(_) | Expr::FString(_) | Expr::TString(_) => return false,
+            _ => {}
+        }
+    }
+
+    // Conservative default: not known to be string, and not annotated as int/float.
+    // Treat as non-string only if annotated as int/float (already handled above).
+    false
 }
